@@ -14,7 +14,8 @@ export const signup = async(req,res)=>{
         const newUser = new user({
             name: name,
             email: email,
-            password: bcrypt.hashSync(password, 10)
+            password: bcrypt.hashSync(password, 10),
+            role: "User"
         })
 
         const userData = await newUser.save()
@@ -39,10 +40,12 @@ export const login = async(req,res)=>{
        } else{
         const token = jwt.sign({userId:login._id},SECRET_KEY,{expiresIn:'1hr'})
         const uname = login.name
+        const role = login.role
         const expiresAt = new Date(Date.now()+(60*60*1000))
         const pwd = await bcrypt.compare(password, login.password)
         if(pwd){
-          res.send({message: "Login Successfully", "sts":0, "UserName": uname, token})  
+          res.send({message: "Login Successfully", "sts":0, "UserName": uname, token, "Role": role})  
+          res.send({login})
         }else{
             res.send({message: "Incorrect Password", "sts":1})
         }
@@ -52,3 +55,5 @@ export const login = async(req,res)=>{
 
     }
 }
+
+

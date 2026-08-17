@@ -1,8 +1,10 @@
 import React, { useState } from 'react'
 import './Login.css'
 import axios from 'axios'
+import { Link, useNavigate } from 'react-router'
 
 const Login = () => {
+  const navigate = useNavigate()
     const [msg, setMsg] = useState("")
     const [logindt, setLogindt] = useState({
         email:'',
@@ -19,20 +21,30 @@ const Login = () => {
     const SubmitData = async(e)=>{
         e.preventDefault()
         try {
-            const result = axios.post("http://localhost:3000/project/login",logindt)
-            console.log(result)
-            if((await result).data.sts === 0){
-                localStorage.setItem("token", (await result).data.token)
-                localStorage.setItem("UserName", (await result).data.uname)
+            const result = await axios.post("http://localhost:3000/project/login",logindt)
+            if(result.data.sts === 0){
+                localStorage.setItem("token", result.data.token)
+                localStorage.setItem("UserName", result.data.UserName)
                 console.log(localStorage.getItem("UserName"))
+
+                if(result.data.Role == "User"){
+                  navigate("/")
+                }else{
+                  navigate("/dashboard")
+                }
             }else{
                 setMsg((await result).data.message)
                 console.log(msg)
             }
         } catch (error) {
-            Console.log(error)
+            console.log(error)
         }
     }
+    const logout = ()=>{
+      localStorage.removeItem("token")
+      localStorage.removeItem("UserName")
+      navigate("/login")
+  }
   return (
     <div>
           <div >
@@ -95,7 +107,7 @@ const Login = () => {
     </svg>
     <span>Sign In with Apple</span>
   </button>
-  <p className="note">Terms of use &amp; Conditions</p>
+  <p className="note">Create new Account <Link to={"/register"} className='text-primary'>Register</Link></p>
 </form>
     </div>
     </div>
